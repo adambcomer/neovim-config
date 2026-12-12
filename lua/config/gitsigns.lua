@@ -14,7 +14,7 @@ require("gitsigns").setup({
 				return "]c"
 			end
 			vim.schedule(function()
-				gs.next_hunk()
+				gs.nav_hunk("next")
 			end)
 			return "<Ignore>"
 		end, { expr = true })
@@ -24,7 +24,7 @@ require("gitsigns").setup({
 				return "[c"
 			end
 			vim.schedule(function()
-				gs.prev_hunk()
+				gs.nav_hunk("prev")
 			end)
 			return "<Ignore>"
 		end, { expr = true })
@@ -39,7 +39,6 @@ require("gitsigns").setup({
 			gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
 		end)
 		map("n", "<leader>hS", gs.stage_buffer)
-		map("n", "<leader>hu", gs.undo_stage_hunk)
 		map("n", "<leader>hR", gs.reset_buffer)
 		map("n", "<leader>hp", gs.preview_hunk)
 		map("n", "<leader>hb", function()
@@ -50,9 +49,9 @@ require("gitsigns").setup({
 		map("n", "<leader>hD", function()
 			gs.diffthis("~")
 		end)
-		map("n", "<leader>td", gs.toggle_deleted)
+		map("n", "<leader>td", gs.preview_hunk_inline)
 
 		-- Text object
-		map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>")
+		map({ "o", "x" }, "ih", gs.select_hunk)
 	end,
 })

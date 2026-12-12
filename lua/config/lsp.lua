@@ -2,35 +2,33 @@ vim.lsp.config("*", {
 	capabilities = require("cmp_nvim_lsp").default_capabilities(),
 })
 
+-- Show the diagnostic float after jumping with the default [d / ]d / [D / ]D
+vim.diagnostic.config({
+	jump = {
+		on_jump = function(diagnostic, bufnr)
+			if diagnostic then
+				vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+			end
+		end,
+	},
+})
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	desc = "LSP actions",
 	callback = function(event)
 		local opts = { buffer = event.buf }
 
-		vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+		-- Built-in defaults (no mapping needed): K hover, grr references,
+		-- gri implementation, grt type definition, grn rename, gra code action,
+		-- gO document symbols, <C-s> (insert) signature help, [d / ]d diagnostics
 		vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
 		vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-		vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
-		vim.keymap.set("n", "go", vim.lsp.buf.type_definition, opts)
-		vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
 		vim.keymap.set("n", "gs", vim.lsp.buf.signature_help, opts)
-		vim.keymap.set("n", "<leader>r", vim.lsp.buf.rename, opts)
-		vim.keymap.set({ "n", "x" }, "<leader>f", function()
-			vim.lsp.buf.format({ async = true })
-		end, opts)
-		vim.keymap.set("n", "<leader>a", vim.lsp.buf.code_action, opts)
-
 		vim.keymap.set("n", "gl", vim.diagnostic.open_float, opts)
-		vim.keymap.set("n", "[d", function()
-			vim.diagnostic.jump({ count = -1, float = true })
-		end, opts)
-		vim.keymap.set("n", "]d", function()
-			vim.diagnostic.jump({ count = 1, float = true })
-		end, opts)
 
 		-- Enable inlay hints if the server supports them
 		local client = vim.lsp.get_client_by_id(event.data.client_id)
-		if client and client.supports_method("textDocument/inlayHint") then
+		if client and client:supports_method("textDocument/inlayHint") then
 			vim.keymap.set("n", "<leader>ih", function()
 				vim.lsp.inlay_hint.enable(
 					not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }),

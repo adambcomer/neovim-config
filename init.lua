@@ -1,7 +1,11 @@
 vim.g.mapleader = " "
 
+-- Disable Neovim's built-in directory browser (0.13+) so telescope-file-browser
+-- is the only thing that opens on directories (e.g. `nvim .`)
+vim.g.loaded_nvim_dir_plugin = 1
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
 	vim.fn.system({
 		"git",
 		"clone",
@@ -28,16 +32,16 @@ require("lazy").setup({
 		keys = {
 			{ "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find Files" },
 			{ "<leader>fg", "<cmd>Telescope live_grep<cr>", desc = "Find Text" },
-			{ "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Find Buffers" },
-			{ "<leader>fh", "<cmd>Telescope help_tabs<cr>", desc = "Find Help" },
+			{ "<leader>fB", "<cmd>Telescope buffers<cr>", desc = "Find Buffers" },
+			{ "<leader>fh", "<cmd>Telescope help_tags<cr>", desc = "Find Help" },
 		},
 	},
 	{
 		"nvim-telescope/telescope-file-browser.nvim",
 		dependencies = { "nvim-telescope/telescope.nvim", "nvim-lua/plenary.nvim" },
 	},
-	{ "williamboman/mason.nvim" },
-	{ "williamboman/mason-lspconfig.nvim" },
+	{ "mason-org/mason.nvim" },
+	{ "mason-org/mason-lspconfig.nvim" },
 	{
 		"neovim/nvim-lspconfig",
 		dependencies = {
@@ -48,6 +52,8 @@ require("lazy").setup({
 		"hrsh7th/nvim-cmp",
 		dependencies = {
 			{ "L3MON4D3/LuaSnip" },
+			{ "saadparwaiz1/cmp_luasnip" },
+			{ "hrsh7th/cmp-buffer" },
 		},
 	},
 	{
@@ -167,6 +173,9 @@ require("conform").setup({
 		lsp_format = "fallback",
 	},
 })
+vim.keymap.set({ "n", "x" }, "<leader>F", function()
+	require("conform").format({ async = true, lsp_format = "fallback" })
+end, { desc = "Format buffer" })
 
 ---
 -- Nvim Keybindings and Config
